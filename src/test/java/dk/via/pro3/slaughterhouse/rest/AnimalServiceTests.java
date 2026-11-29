@@ -29,7 +29,7 @@ class AnimalServiceTests {
         when(repository.save(any(Animal.class))).thenAnswer(call -> call.getArgument(0));
 
         assertThat(service.registerAnimal(request)).isEqualTo(request);
-        verify(repository).save(argThat(animal -> animal.getParts().isEmpty()
+        verify(repository).save(argThat(animal -> !animal.isPublished()
                 && animal.getRegistrationNumber().equals("DK-123")
                 && animal.getOrigin().equals("Farm A")));
     }

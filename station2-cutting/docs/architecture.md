@@ -3,8 +3,7 @@
 The C4 views for the cutting station. C1 and C2 show where Station 2 sits in the whole
 slaughterhouse system, C3 shows what is inside Station 2.
 
-Right now the repo has Station 1 (REST) and the gRPC recall service together in the root app,
-and Station 2 on its own in `station2-cutting`. Station 3 is not built yet, it is drawn as planned.
+Station 1 (registration), Station 2 (cutting), Station 3 (packing), and the traceability gRPC service run as separate apps with separate databases.
 
 ## C1 - System context
 
@@ -32,25 +31,29 @@ flowchart LR
     w2[Cutting worker<br/>Postman / curl]
     authority[Recall client<br/>outside]
 
-    root[Root app<br/>Station 1 REST :8080<br/>recall gRPC :9090]
+    root[Station 1 Registration<br/>REST :8080]
     s2[Station 2 Cutting<br/>Spring Boot REST :8082]
-    s3[Station 3 Packing<br/>planned]
+    s3[Station 3 Packing<br/>REST :8083]
     mq[(RabbitMQ<br/>tray.closed exchange)]
 
     db1[(slaughterhouse DB)]
+    trace[Traceability<br/>gRPC :9090]
+    dbt[(traceability DB)]
     db2[(station2 DB)]
 
     root --> db1
-    authority -->|gRPC| root
+    trace --> dbt
+    authority -->|gRPC| trace
     w2 -->|HTTP JSON| s2
     s2 --> db2
     s2 -->|TrayClosed| mq
     mq -.->|packing.tray-closed| s3
-    mq -.->|traceability.tray-closed| root
+    mq -->|traceability.tray-closed| trace
+    mq -->|traceability.product-packed| trace
+    root -->|animal.registered| mq
 ```
 
-The dotted arrows are the plan for part 4. The queues are already made by Station 2,
-but nobody reads them yet.
+RabbitMQ fanout events let traceability build a local copy of animals, trays, parts and products.
 
 ## C3 - Components of Station 2
 

@@ -169,7 +169,7 @@ flowchart LR
     w3[Packing worker<br/>Postman / curl]
     s2[Station 2 Cutting<br/>REST :8082]
     s3[Station 3 Packing<br/>REST :8083]
-    root[Root app<br/>Station 1 REST :8080<br/>recall gRPC :9090]
+    root[Station 1 Registration<br/>REST :8080]
     mq[(RabbitMQ)]
     db2[(station2 DB)]
     db3[(station3 DB)]
@@ -181,11 +181,12 @@ flowchart LR
     w3 -->|HTTP JSON| s3
     s3 --> db3
     s3 -->|ProductPacked| mq
-    mq -.->|traceability queues| root
+    mq -->|traceability queues| recall
+    recall[Traceability gRPC :9090] --> dbt[(traceability DB)]
     root --> db1
 ```
 
-The dotted arrow is not built yet: nothing reads the traceability queues so far.
+The traceability app consumes animal, tray and product messages and serves recall lookups on gRPC port 9090.
 
 ### C3 - Components of Station 3
 
