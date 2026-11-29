@@ -1,0 +1,8 @@
+$kind: http-request
+order: 7000
+method: POST
+url: '{{base_url}}/api/v1/trays/{{tray_id}}/close'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Tray closed', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().closed).to.equal(true); });

@@ -1,0 +1,20 @@
+$kind: http-request
+order: 4000
+method: POST
+url: '{{base_url}}/api/v1/parts'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "animalRegistrationNumber": "{{animal}}",
+      "partType": "LEG",
+      "weightKg": 8,
+      "trayId": {{tray_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Too heavy for the tray', () => { pm.response.to.have.status(409); });

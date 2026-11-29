@@ -1,0 +1,20 @@
+$kind: http-request
+order: 2000
+method: POST
+url: '{{base_url}}/api/v1/parts'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "animalRegistrationNumber": "{{animal}}",
+      "partType": "LEG",
+      "weightKg": 12.5,
+      "trayId": {{tray_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Part registered', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().trayId).to.equal(Number(pm.collectionVariables.get('tray_id'))); pm.collectionVariables.set('part_id', pm.response.json().partId); });

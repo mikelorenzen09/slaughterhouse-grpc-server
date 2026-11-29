@@ -1,0 +1,9 @@
+$kind: collection
+name: Tray Cutting
+description: |-
+  Station 2 checks. Start station2-cutting first (port 8082). The collection opens a LEG tray
+  of 20 kg, puts parts in it, tries a wrong type and an overfill, closes it and looks the
+  parts up by animal. It leaves the tray in the database. RabbitMQ does not have to run.
+variables:
+  - key: base_url
+    value: 'http://localhost:8082'

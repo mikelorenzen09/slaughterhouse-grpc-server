@@ -1,0 +1,8 @@
+$kind: http-request
+order: 9000
+method: GET
+url: '{{base_url}}/api/v1/parts/animal/{{animal}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Recall lookup finds the part', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()[0].trayId).to.equal(Number(pm.collectionVariables.get('tray_id'))); });

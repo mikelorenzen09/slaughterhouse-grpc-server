@@ -1,0 +1,8 @@
+$kind: http-request
+order: 6000
+method: GET
+url: '{{base_url}}/api/v1/trays/{{tray_id}}/parts'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('One part in the tray', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.lengthOf(1); });

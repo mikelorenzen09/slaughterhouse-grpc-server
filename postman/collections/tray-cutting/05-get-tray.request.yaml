@@ -1,0 +1,8 @@
+$kind: http-request
+order: 5000
+method: GET
+url: '{{base_url}}/api/v1/trays/{{tray_id}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Weight is updated', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().currentWeightKg).to.equal(12.5); });

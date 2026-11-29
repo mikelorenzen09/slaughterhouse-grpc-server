@@ -1,0 +1,21 @@
+$kind: http-request
+order: 1000
+method: POST
+url: '{{base_url}}/api/v1/trays'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "partType": "leg",
+      "maxCapacityKg": 20
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.collectionVariables.set('animal', 'DK-' + pm.variables.replaceIn('{{$randomInt}}') + '-' + Date.now());
+  - type: afterResponse
+    code: |-
+      pm.test('Tray created', () => { pm.response.to.have.status(201); const t = pm.response.json(); pm.expect(t.partType).to.equal('LEG'); pm.expect(t.closed).to.equal(false); pm.collectionVariables.set('tray_id', t.trayId); });
