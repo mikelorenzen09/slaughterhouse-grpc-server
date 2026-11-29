@@ -1,0 +1,19 @@
+$kind: http-request
+order: 9000
+method: POST
+url: '{{base_url}}/api/v1/products'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productType": "HALF_ANIMAL",
+      "name": "Half pig",
+      "partIds": [{{leg_part}}, {{shoulder_part}}, {{loin_part}}, {{belly_part}}, {{rib_part}}]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Half animal from two animals', () => { pm.response.to.have.status(201); const p = pm.response.json(); pm.expect(p.productType).to.equal('HALF_ANIMAL'); pm.expect(p.parts).to.have.lengthOf(5); pm.expect(p.trayIds).to.have.lengthOf(5); pm.expect(p.animalRegistrationNumbers).to.have.members([pm.collectionVariables.get('animal_1'), pm.collectionVariables.get('animal_2')]); pm.collectionVariables.set('product_half', p.productId); });

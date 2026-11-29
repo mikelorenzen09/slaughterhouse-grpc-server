@@ -1,0 +1,8 @@
+$kind: http-request
+order: 3000
+method: GET
+url: '{{base_url}}/api/v1/parts/available?partType=leg'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Both LEG parts are free', () => { pm.response.to.have.status(200); const ids = pm.response.json().map(p => p.partId); pm.expect(ids).to.include.members([Number(pm.collectionVariables.get('leg_part_1')), Number(pm.collectionVariables.get('leg_part_2'))]); });

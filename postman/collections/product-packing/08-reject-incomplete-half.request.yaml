@@ -1,0 +1,18 @@
+$kind: http-request
+order: 8000
+method: POST
+url: '{{base_url}}/api/v1/products'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productType": "HALF_ANIMAL",
+      "partIds": [{{leg_part}}, {{shoulder_part}}, {{loin_part}}, {{belly_part}}]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('RIB is missing', () => { pm.response.to.have.status(400); });

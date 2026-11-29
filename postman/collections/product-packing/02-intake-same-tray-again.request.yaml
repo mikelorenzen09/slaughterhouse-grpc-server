@@ -1,0 +1,23 @@
+$kind: http-request
+order: 2000
+method: POST
+url: '{{base_url}}/api/v1/trays'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "trayId": {{base}},
+      "partType": "LEG",
+      "maxCapacityKg": 20,
+      "parts": [
+        { "partId": {{leg_part_1}}, "animalRegistrationNumber": "{{animal_1}}", "weightKg": 9.5 },
+        { "partId": {{leg_part_2}}, "animalRegistrationNumber": "{{animal_2}}", "weightKg": 8.25 }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Repeat is ignored', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().partCount).to.equal(2); });

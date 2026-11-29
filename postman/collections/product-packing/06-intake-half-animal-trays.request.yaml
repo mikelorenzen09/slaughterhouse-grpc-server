@@ -1,0 +1,38 @@
+$kind: http-request
+order: 6000
+method: POST
+url: '{{base_url}}/api/v1/trays'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "trayId": {{rib_tray}},
+      "partType": "RIB",
+      "maxCapacityKg": 15,
+      "parts": [
+        { "partId": {{rib_part}}, "animalRegistrationNumber": "{{animal_2}}", "weightKg": 4 }
+      ]
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const base = Number(pm.collectionVariables.get('base'));
+      pm.collectionVariables.set('rib_tray', base + 10);
+      pm.collectionVariables.set('rib_part', base + 11);
+      const others = [['LEG', 20, 'animal_1', 9], ['SHOULDER', 30, 'animal_1', 7], ['LOIN', 40, 'animal_2', 6], ['BELLY', 50, 'animal_1', 5]];
+      others.forEach(([type, offset, animal, kg]) => {
+        pm.collectionVariables.set(type.toLowerCase() + '_part', base + offset + 1);
+        pm.sendRequest({
+          url: pm.collectionVariables.get('base_url') + '/api/v1/trays',
+          method: 'POST',
+          header: { 'Content-Type': 'application/json' },
+          body: { mode: 'raw', raw: JSON.stringify({ trayId: base + offset, partType: type, maxCapacityKg: 20,
+            parts: [{ partId: base + offset + 1, animalRegistrationNumber: pm.collectionVariables.get(animal), weightKg: kg }] }) }
+        }, (err, res) => { pm.test(type + ' tray stored', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(201); }); });
+      });
+  - type: afterResponse
+    code: |-
+      pm.test('RIB tray stored', () => { pm.response.to.have.status(201); });

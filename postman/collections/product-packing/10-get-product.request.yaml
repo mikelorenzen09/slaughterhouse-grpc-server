@@ -1,0 +1,8 @@
+$kind: http-request
+order: 10000
+method: GET
+url: '{{base_url}}/api/v1/products/{{product_half}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Product traces back to trays and animals', () => { pm.response.to.have.status(200); const p = pm.response.json(); pm.expect(p.name).to.equal('Half pig'); pm.expect(p.trayIds).to.include(Number(pm.collectionVariables.get('rib_tray'))); pm.expect(p.totalWeightKg).to.equal(31); });

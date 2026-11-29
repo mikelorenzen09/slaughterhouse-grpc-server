@@ -1,0 +1,18 @@
+$kind: http-request
+order: 13000
+method: POST
+url: '{{base_url}}/api/v1/products'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productType": "SAME_TYPE",
+      "partIds": [2000000001]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Unknown part', () => { pm.response.to.have.status(404); });

@@ -1,0 +1,8 @@
+$kind: http-request
+order: 11000
+method: GET
+url: '{{base_url}}/api/v1/products/animal/{{animal_1}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Recall finds both products', () => { pm.response.to.have.status(200); const ids = pm.response.json().map(p => p.productId); pm.expect(ids).to.eql([Number(pm.collectionVariables.get('product_same')), Number(pm.collectionVariables.get('product_half'))]); });

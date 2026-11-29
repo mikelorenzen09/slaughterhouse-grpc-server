@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -60,6 +61,41 @@ class AnimalServiceTests {
             assertStatus(invalid, HttpStatus.BAD_REQUEST);
         }
         verifyNoInteractions(repository);
+    }
+
+    @Test
+    void speciesIsOptionalButLimitedTo255Characters() {
+        LocalDate date = LocalDate.of(2026, 11, 5);
+        when(repository.save(any(Animal.class))).thenAnswer(call -> call.getArgument(0));
+
+        assertThat(service.registerAnimal(new AnimalDTO("DK-1", null, BigDecimal.TEN, date, "Farm A")).species()).isNull();
+        assertStatus(new AnimalDTO("DK-2", "X".repeat(256), BigDecimal.TEN, date, "Farm A"), HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void unknownAnimalGivesNull() {
+        when(repository.findById("DK-404")).thenReturn(Optional.empty());
+
+        assertThat(service.getAnimal("DK-404")).isNull();
+    }
+
+    @Test
+    void lookupsMapEveryField() {
+        Animal animal = new Animal();
+        animal.setRegistrationNumber("DK-1");
+        animal.setSpecies("Pig");
+        animal.setWeightKg(new BigDecimal("120.5"));
+        animal.setArrivalDate(LocalDate.of(2026, 11, 5));
+        animal.setOrigin("Farm A");
+        AnimalDTO expected = new AnimalDTO("DK-1", "Pig", new BigDecimal("120.5"), LocalDate.of(2026, 11, 5), "Farm A");
+        when(repository.findById("DK-1")).thenReturn(Optional.of(animal));
+        when(repository.findByArrivalDate(LocalDate.of(2026, 11, 5))).thenReturn(List.of(animal));
+        when(repository.findByOrigin("Farm A")).thenReturn(List.of(animal));
+
+        assertThat(service.getAnimal("DK-1")).isEqualTo(expected);
+        assertThat(service.getAnimalsByDate(LocalDate.of(2026, 11, 5))).containsExactly(expected);
+        assertThat(service.getAnimalsByOrigin("Farm A")).containsExactly(expected);
+        assertThat(service.getAnimalsByOrigin("Nowhere")).isEmpty();
     }
 
     private void assertStatus(AnimalDTO request, HttpStatus status) {

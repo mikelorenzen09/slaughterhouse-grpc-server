@@ -1,0 +1,10 @@
+$kind: collection
+name: Product Packing
+description: |-
+  Station 3 checks. Start station3-packing first (port 8083). RabbitMQ and Station 2 do not
+  have to run: trays come in through POST /api/v1/trays, the same body Station 2 sends.
+  Each run uses random tray and part ids, packs one LEG package and one half animal from two
+  animals, and checks the 400, 404 and 409 cases. It leaves its data in the database.
+variables:
+  - key: base_url
+    value: 'http://localhost:8083'

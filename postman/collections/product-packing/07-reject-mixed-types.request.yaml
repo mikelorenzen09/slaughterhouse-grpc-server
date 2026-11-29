@@ -1,0 +1,18 @@
+$kind: http-request
+order: 7000
+method: POST
+url: '{{base_url}}/api/v1/products'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productType": "SAME_TYPE",
+      "partIds": [{{leg_part}}, {{rib_part}}]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Mixed types rejected', () => { pm.response.to.have.status(400); });

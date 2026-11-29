@@ -1,0 +1,32 @@
+$kind: http-request
+order: 1000
+method: POST
+url: '{{base_url}}/api/v1/trays'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "trayId": {{base}},
+      "partType": "LEG",
+      "maxCapacityKg": 20,
+      "parts": [
+        { "partId": {{leg_part_1}}, "animalRegistrationNumber": "{{animal_1}}", "weightKg": 9.5 },
+        { "partId": {{leg_part_2}}, "animalRegistrationNumber": "{{animal_2}}", "weightKg": 8.25 }
+      ]
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const base = 100000000 + Math.floor(Math.random() * 10000000) * 100;
+      const run = Date.now();
+      pm.collectionVariables.set('base', base);
+      pm.collectionVariables.set('leg_part_1', base + 1);
+      pm.collectionVariables.set('leg_part_2', base + 2);
+      pm.collectionVariables.set('animal_1', 'DK-A-' + run);
+      pm.collectionVariables.set('animal_2', 'DK-B-' + run);
+  - type: afterResponse
+    code: |-
+      pm.test('New tray stored', () => { pm.response.to.have.status(201); const t = pm.response.json(); pm.expect(t.trayId).to.equal(Number(pm.collectionVariables.get('base'))); pm.expect(t.partCount).to.equal(2); pm.expect(t.availablePartCount).to.equal(2); });

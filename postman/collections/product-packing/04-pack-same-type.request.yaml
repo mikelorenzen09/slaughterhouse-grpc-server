@@ -1,0 +1,18 @@
+$kind: http-request
+order: 4000
+method: POST
+url: '{{base_url}}/api/v1/products'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productType": "SAME_TYPE",
+      "partIds": [{{leg_part_1}}, {{leg_part_2}}]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('LEG package packed', () => { pm.response.to.have.status(201); const p = pm.response.json(); pm.expect(p.productType).to.equal('SAME_TYPE'); pm.expect(p.name).to.equal('LEG package'); pm.expect(p.totalWeightKg).to.equal(17.75); pm.expect(p.trayIds).to.eql([Number(pm.collectionVariables.get('base'))]); pm.expect(p.animalRegistrationNumbers).to.have.lengthOf(2); pm.collectionVariables.set('product_same', p.productId); });
